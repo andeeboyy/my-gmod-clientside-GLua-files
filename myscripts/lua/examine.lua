@@ -99,6 +99,9 @@ if hook.GetTable()["HUDPaint"]["examine"] then
 	    	    	draw.SimpleText(player:Nick(), "CloseCaption_Bold", marker.x, marker.y, Color(phtextwhite, phtextwhite, phtextwhite), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
 	    	    	draw.SimpleText(player:EntIndex(), "CloseCaption_Bold", marker.x + (surface.GetTextSize(player:Nick()) / 2 + surface.GetTextSize(player:EntIndex())), marker.y, Color(0, 0, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+
+			draw.SimpleText(math.Round(player:WorldSpaceCenter():Distance(LocalPlayer():WorldSpaceCenter())), "CloseCaption_Bold", marker.x, marker.y + 25, Color(255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+
 		    end
 		end
 	    end
@@ -131,6 +134,14 @@ if hook.GetTable()["HUDPaint"]["examine"] then
 
 	end
 
+	local dist = math.Round(trace.HitPos:Distance(LocalPlayer():GetShootPos()))
+	local hitpos = tostring(Vector(math.Round(trace.HitPos.x), math.Round(trace.HitPos.y), math.Round(trace.HitPos.z)))
+	draw.RoundedBox(10, ScrW() / 2 - surface.GetTextSize(dist) / 2 - 5, ScrH() / 2 - 165, surface.GetTextSize(dist) + 10, 30, Color(0, 0, 0))
+	draw.SimpleText(dist, "CloseCaption_Bold", ScrW() / 2, ScrH() / 2 - 150, Color(255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+
+	draw.RoundedBox(10, ScrW() / 2 - surface.GetTextSize(hitpos) / 2 - 5, ScrH() / 2 - 200, surface.GetTextSize(hitpos) + 10, 30, Color(0, 0, 0))
+	draw.SimpleText(hitpos, "CloseCaption_Bold", ScrW() / 2, ScrH() / 2 - 185, Color(255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	
 	local string = "a string"
 	if ent:IsNextBot() then
 	    string = "NextBot"
