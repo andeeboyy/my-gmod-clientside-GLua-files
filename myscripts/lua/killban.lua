@@ -1,17 +1,42 @@
 
-if timer.Exists("ban") then
-    timer.Remove("ban")
 
-    print("Ban Off.")
-
-    else
-
-    print("Ban On.")
-
-    timer.Create("ban", 0, 0, function() 
-	-- Set NONE to name of target to kill them.
-	RunConsoleCommand("kill", "NONE")
-    end)
-
+local function MenuOpen()
+    local panel = vgui.Create("DFrame")
+    panel:SetPos(ScrW() * 0.5, ScrH() * 0.5)
+    panel:SetSize(200, 0)
+    panel:SetDraggable(true)
+    panel:SetSizable(true)
+    panel:ShowCloseButton(true)
+    gui.EnableScreenClicker(true)
+    panel.OnClose = function()
+	gui.EnableScreenClicker(false)
+    end
+    panel.OnRemove = function()
+	gui.EnableScreenClicker(false)
+    end
+    local buttons = 0
+    for _, player in ipairs(player.GetAll()) do
+	if !IsValid(player) then return end
+	buttons = buttons + 1
+	local x, y = panel:GetSize()
+	panel:SetSize(x, (buttons * 35))
+	local button = vgui.Create("DButton", panel)
+	button:Dock(TOP)
+	button:SetText(player:Nick())
+        button:SetMouseInputEnabled(true)
+        button:SetKeyboardInputEnabled(false)
+	button.DoClick = function()
+	    if timer.Exists(player:Nick() .. "_killban") then
+	    	timer.Remove(player:Nick() .. "_killban")
+	    else
+    	    	timer.Create(player:Nick() .. "_killban", 0, 0, function() 
+	    	    if player:Alive() and IsValid(player) then
+	         	RunConsoleCommand("kill", player:Nick())
+		    end
+	    	end)
+    	    end
+    	end
+    end
 end
 
+concommand.Add("OpenKillBanUI", MenuOpen)
