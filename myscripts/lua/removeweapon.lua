@@ -4,10 +4,10 @@
 
 local function MenuOpen()
     local panel = vgui.Create("DFrame")
+    
     panel:SetPos(ScrW() * 0.5, ScrH() * 0.5)
-    panel:SetSize(400, 0)
-    panel:SetDraggable(true)
-    panel:SetSizable(true)
+    panel:SetSize(400, math.Clamp(((player.GetCount() * 22) + 40), 200, math.huge))
+
     panel:ShowCloseButton(true)
     gui.EnableScreenClicker(true)
     panel.OnClose = function()
@@ -16,7 +16,20 @@ local function MenuOpen()
     panel.OnRemove = function()
 	gui.EnableScreenClicker(false)
     end
-    local buttons = 0
+    local pthink = panel.Think
+    local starttime = CurTime() + 1
+    function panel:Think()
+	if pthink then 
+	    pthink(self)
+	end
+	if !vgui.CursorVisible() and IsValid(self) and starttime < CurTime() then
+	    self:Remove()
+	end
+    end
+
+    panel:SetDraggable(true)
+    panel:SetSizable(true)
+
     local clicked = false
     local wpanel = vgui.Create("DPanel", panel, "wpanel")
     wpanel:SetSize(200, 200)
@@ -25,14 +38,16 @@ local function MenuOpen()
     local scroll = vgui.Create("DScrollPanel", wpanel)
     scroll:Dock(FILL)
 
-    for _, player in ipairs(player.GetAll()) do
-	if !IsValid(player) then return end
-	buttons = buttons + 1
+    
+
+    for _, plr in ipairs(player.GetAll()) do
+	if !IsValid(plr) then return end
+
 	local x, y = panel:GetSize()
-	panel:SetSize(x, (buttons * 35) + 35)
+	
 	local button = vgui.Create("DButton", panel)
 	button:Dock(TOP)
-	button:SetText(player:Nick())
+	button:SetText(plr:Nick())
         button:SetMouseInputEnabled(true)
         button:SetKeyboardInputEnabled(false)
 
@@ -46,12 +61,12 @@ local function MenuOpen()
 	    end
 
 	    local wbc = 0
-	    if player:Alive() and IsValid(player) and clicked == false then
+	    if plr:Alive() and IsValid(plr) and clicked == false then
 
 		clicked = true
 
 
-		for _, weapon in ipairs(player:GetWeapons()) do	
+		for _, weapon in ipairs(plr:GetWeapons()) do	
 		    if !IsValid(scroll) then return end
 		    wbc = wbc + 1
 		    
@@ -68,7 +83,6 @@ local function MenuOpen()
 		    end
 		end
     	    end
-
     	end
     end
 end

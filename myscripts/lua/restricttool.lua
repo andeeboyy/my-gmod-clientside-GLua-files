@@ -5,9 +5,8 @@
 local function MenuOpen()
     local panel = vgui.Create("DFrame")
     panel:SetPos(ScrW() * 0.5, ScrH() * 0.5)
-    panel:SetSize(200, 0)
-    panel:SetDraggable(true)
-    panel:SetSizable(true)
+    panel:SetSize(200, (player.GetCount() * 22) + 40)
+
     panel:ShowCloseButton(true)
     gui.EnableScreenClicker(true)
     panel.OnClose = function()
@@ -16,12 +15,26 @@ local function MenuOpen()
     panel.OnRemove = function()
 	gui.EnableScreenClicker(false)
     end
+    local pthink = panel.Think
+    local starttime = CurTime() + 1
+    function panel:Think()
+	if pthink then 
+	    pthink(self)
+	end
+	if !vgui.CursorVisible() and IsValid(self) and starttime < CurTime() then
+	    self:Remove()
+	end
+    end
+
+    panel:SetDraggable(true)
+    panel:SetSizable(true)
+
     local buttons = 0
     for _, player in ipairs(player.GetAll()) do
 	if !IsValid(player) then return end
 	buttons = buttons + 1
 	local x, y = panel:GetSize()
-	panel:SetSize(x, (buttons * 35) + 35)
+
 	local button = vgui.Create("DButton", panel)
 	button:Dock(TOP)
 	button:SetText(player:Nick())
