@@ -14,7 +14,7 @@ local function AddToPropPool(path, tablechosen)
     local mount = GetConVar("cl_randprop_spam_mount"):GetFloat()
     if mount > 0 then
 	if file.Exists(path, "GAME") then
-    	    local models, _ = file.Find(path .. "/*.mdl", "GAME", "nameasc")
+    	    local models, _ = file.Find(path .. "/*.mdl", "hl2", "nameasc")
 
 	    for _, propname in ipairs(models) do
 	    	if util.IsValidModel(path .. "/" .. propname) then
