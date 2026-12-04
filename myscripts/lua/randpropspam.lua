@@ -10,6 +10,10 @@ CreateClientConVar("cl_randprop_spam_paths", "models", true, false, "Enabled wit
 
 CreateClientConVar("cl_randprop_spam_custom_paths", 0)
 
+CreateClientConVar("cl_randprop_spam_print", 0)
+
+local doprint = GetConVar("cl_randprop_spam_print"):GetFloat()
+
 local function AddToPropPool(path, tablechosen)
     local mount = GetConVar("cl_randprop_spam_mount"):GetFloat()
     if mount > 0 then
@@ -127,11 +131,12 @@ if timer.Exists("spamrandprop") then
 	        LocalPlayer():ConCommand("ent_create prop_physics model " .. modelchosen)
 	    end
 	end
-
-	if sayenabled > 0 then
-    	    RunConsoleCommand("say", "Chosen Model: " .. modelchosen)
-	else
-    	    LocalPlayer():PrintMessage(HUD_PRINTTALK, "Model: " .. modelchosen)
+	if doprint > 0 then
+	    if sayenabled > 0 then
+    	    	RunConsoleCommand("say", "Chosen Model: " .. modelchosen)
+	    else
+    	    	LocalPlayer():PrintMessage(HUD_PRINTTALK, "Model: " .. modelchosen)
+	    end
 	end
 
     end)
