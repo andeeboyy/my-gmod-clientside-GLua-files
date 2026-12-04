@@ -21,7 +21,7 @@ local function MenuOpen()
 	if !IsValid(player) then return end
 	buttons = buttons + 1
 	local x, y = panel:GetSize()
-	panel:SetSize(x, (buttons * 35))
+	panel:SetSize(x, (buttons * 35) + 35)
 	local button = vgui.Create("DButton", panel)
 	button:Dock(TOP)
 	button:SetText(player:Nick())
