@@ -30,7 +30,7 @@ local function MenuOpen()
 	    	timer.Remove(player:Nick() .. "_killban")
 	    else
     	    	timer.Create(player:Nick() .. "_killban", 0, 0, function() 
-	    	    if player:Alive() and IsValid(player) then
+	    	    if IsValid(player) and player:Alive() then
 	         	RunConsoleCommand("kill", player:Nick())
 		    end
 	    	end)

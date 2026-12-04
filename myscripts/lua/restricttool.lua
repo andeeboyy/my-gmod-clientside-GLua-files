@@ -32,10 +32,11 @@ local function MenuOpen()
 	    	timer.Remove(player:Nick() .. "_toolban")
 	    else
     	    	timer.Create(player:Nick() .. "_toolban", 0, 0, function() 
-	    	    if player:Alive() and IsValid(player) then
+	    	    if IsValid(player) and player:Alive() then
 	    	    	local tool = player:GetWeapon("gmod_tool")
-            	    	if IsValid(tool) then
-	         	    RunConsoleCommand("ent_remove", tool:EntIndex())
+			local index = tool:EntIndex()
+            	    	if IsValid(tool) and index > game.MaxPlayers() then
+	         	    RunConsoleCommand("ent_remove", index)
 	    	    	end
 		    end
 	    	end)
