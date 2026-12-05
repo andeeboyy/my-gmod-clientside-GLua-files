@@ -6,6 +6,7 @@ CreateClientConVar("cl_examine_other", 0)
 
 if hook.GetTable()["HUDPaint"]["examine"] then
     hook.Remove("HUDPaint", "examine")
+    hook.Remove("PostDrawTranslucentRenderables", "drawboxofent")
     print("Examine Off.")
 
     else
@@ -135,7 +136,13 @@ if hook.GetTable()["HUDPaint"]["examine"] then
 	end
 
 	local dist = math.Round(trace.HitPos:Distance(LocalPlayer():GetShootPos()))
-	local hitpos = tostring(Vector(math.Round(trace.HitPos.x), math.Round(trace.HitPos.y), math.Round(trace.HitPos.z)))
+	local hitposvec = Vector(trace.HitPos.x, trace.HitPos.y, trace.HitPos.z)
+
+	local x = math.Round(hitposvec.x)
+	local y = math.Round(hitposvec.y)
+	local z = math.Round(hitposvec.z)
+	local hitpos = x .. ", " .. y .. ", " .. z
+
 	draw.RoundedBox(10, ScrW() / 2 - surface.GetTextSize(dist) / 2 - 5, ScrH() / 2 - 165, surface.GetTextSize(dist) + 10, 30, Color(0, 0, 0))
 	draw.SimpleText(dist, "CloseCaption_Bold", ScrW() / 2, ScrH() / 2 - 150, Color(255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
@@ -162,5 +169,34 @@ if hook.GetTable()["HUDPaint"]["examine"] then
 	end
 	draw.RoundedBox(10, ScrW() / 2 - surface.GetTextSize(string) / 2 - 5, ScrH() / 2 + 165, surface.GetTextSize(string) + 10, 30, Color(0, 0, 0))
 	draw.SimpleText(string, "CloseCaption_Bold", ScrW() / 2, ScrH() / 2 + 180, Color(255, 255, 0), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    end)
+    local rendertarget = nil
+    hook.Add("PostDrawTranslucentRenderables", "drawboxofent", function()
+	local ent = LocalPlayer():GetEyeTrace().Entity
+	if IsValid(ent) then
+	    rendertarget = ent
+	end
+	if !IsValid(rendertarget) then return end
+
+	
+
+	local min, max = rendertarget:WorldSpaceAABB()
+	render.DrawBox(Vector(0, 0, 0), Angle(0, 0, 0), min, max, Color(255, 255, 255, 50))
+	cam.IgnoreZ(true)
+	render.DrawWireframeBox(Vector(0, 0, 0), Angle(0, 0, 0), min, max, Color(255, 255, 255), true)
+
+	local minobb = rendertarget:OBBMins()
+	local maxobb = rendertarget:OBBMaxs()
+	if rendertarget:GetPos() and minobb and maxobb then
+	    
+
+	    render.SetColorMaterial()
+
+	    
+	    render.DrawWireframeBox(rendertarget:GetPos(), rendertarget:GetAngles(), minobb, maxobb, Color(0, 0, 255), true)
+	    cam.IgnoreZ(false)
+	    render.DrawBox(rendertarget:GetPos(), rendertarget:GetAngles(), minobb, maxobb, Color(0, 0, 255, 100))
+	end
+	local model = rendertarget:GetModel()
     end)
 end
