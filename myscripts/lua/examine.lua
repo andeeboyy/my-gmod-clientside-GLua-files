@@ -3,6 +3,8 @@ CreateClientConVar("cl_examine_ragdolls", 0)
 CreateClientConVar("cl_examine_npcs", 0)
 CreateClientConVar("cl_examine_players", 1)
 CreateClientConVar("cl_examine_other", 0)
+CreateClientConVar("cl_examine_highlight", 1)
+CreateClientConVar("cl_examine_highlight_persist", 0)
 
 if hook.GetTable()["HUDPaint"]["examine"] then
     hook.Remove("HUDPaint", "examine")
@@ -172,11 +174,18 @@ if hook.GetTable()["HUDPaint"]["examine"] then
     end)
     local rendertarget = nil
     hook.Add("PostDrawTranslucentRenderables", "drawboxofent", function()
+	local highlightenabled = GetConVar("cl_examine_highlight"):GetFloat()
+	local persistenabled = GetConVar("cl_examine_highlight_persist"):GetFloat()
+
 	local ent = LocalPlayer():GetEyeTrace().Entity
-	if IsValid(ent) then
+	if IsValid(ent) and persistenabled > 0 then
 	    rendertarget = ent
 	end
-	if !IsValid(rendertarget) then return end
+	if persistenabled < 1 then
+	    rendertarget = ent
+	end
+
+	if !IsValid(rendertarget) or highlightenabled < 1 then return end
 
 	
 
